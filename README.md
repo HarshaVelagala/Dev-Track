@@ -233,17 +233,49 @@ Add screenshots to the repository and replace these placeholders when available:
 - **Task board:** `![DevTrack task board](docs/screenshots/task-board.png)` — add screenshot.
 - **Authentication:** `![DevTrack sign-in](docs/screenshots/login.png)` — add screenshot.
 
-## Code0 AI-assisted development
+## Code0 AI Development Activities
 
-Code0 was used as the AI-assisted development tool across the project phases. The following records the implementation assistance and checks actually performed during this work:
+Code0 supported implementation across the five project phases. The verification and outcomes below reflect the checks actually run; they do not imply unperformed browser testing.
 
-| Activity | What Code0 helped implement | What was independently verified | Outcome |
-| --- | --- | --- | --- |
-| Backend foundation | Express server foundation, health route mounting, JSON not-found handling, and CommonJS module wiring. | Exercised `GET /api/v1/health` and an unknown route over HTTP; checked JSON status/body and module imports/exports. MongoDB Atlas connection was separately exercised when verifying the backend startup. | Health and unknown-route responses were verified; backend startup connected to Atlas in that connection check. |
-| Authentication implementation | Mongoose User model, registration/login/current-user endpoints, password hashing, JWT middleware, and auth tests. | Ran `npm test` with fake persistence: 10 tests passed at the authentication phase, including missing/invalid/expired tokens and password-hash omission. | Authentication behavior passed its isolated test suite without writing test users to Atlas. |
-| Project management API | Project model, owner-scoped CRUD routes/controller, and in-memory project tests. | Ran the complete backend `npm test` suite: 20 tests passed at the project phase, including cross-user access protection. | Project CRUD and ownership checks passed the added HTTP tests. |
-| Task management API | Task model, owner-scoped CRUD, project ownership checks, search/filter handling, and in-memory task tests. | Ran the complete backend suite: 42 tests passed with 0 failures, including combined filters and cross-user protections. | Authentication, project, and task tests all passed without Atlas access from the test suite. |
-| React frontend and API integration | Login/registration screens, protected navigation, dashboard, project screens, Kanban task board, Axios services, and responsive styles. | Ran `npm run lint`, `npm run build`, and backend `npm test` (42 passed, 0 failed). | Lint and production build succeeded; backend regression tests passed. Manual browser/API workflow and viewport checks were not performed. |
+### Phase 1: Backend setup and MongoDB Atlas integration
+
+- **Code0 helped implement:** Express backend foundation, health route, JSON not-found handling, CommonJS module wiring, and MongoDB connection setup.
+- **Independently verified:** The backend startup connected to MongoDB Atlas; `GET /api/v1/health` returned HTTP 200 JSON; an unknown route returned a JSON 404. Backend `require()` paths and exports were checked.
+- **Outcome:** Backend foundation and Atlas connection were verified.
+
+![Code0 Phase 1: Backend setup and MongoDB Atlas integration](docs/code0-activities/phase-1-backend-atlas.png)
+
+### Phase 2: User authentication API
+
+- **Code0 helped implement:** Mongoose User model, registration/login/current-user endpoints, bcrypt password hashing, JWT bearer middleware, and isolated authentication tests.
+- **Independently verified:** `npm test` passed 10 tests at the authentication phase, covering registration/login, password hashing and response safety, and missing, invalid, expired, and valid-token requests.
+- **Outcome:** Authentication endpoints and token checks passed using fake persistence; tests did not write users to Atlas.
+
+![Code0 Phase 2: User authentication API](docs/code0-activities/phase-2-authentication.png)
+
+### Phase 3: Project management API
+
+- **Code0 helped implement:** Project model, protected owner-scoped CRUD endpoints, and in-memory project tests.
+- **Independently verified:** The full backend `npm test` suite passed 20 tests at the project phase, including project CRUD and cross-user access checks.
+- **Outcome:** Project API behavior passed the isolated HTTP tests.
+
+![Code0 Phase 3: Project management API](docs/code0-activities/phase-3-projects.png)
+
+### Phase 4: Task management API
+
+- **Code0 helped implement:** Task model and CRUD endpoints, owner and project ownership checks, task title search, filters, and isolated tests.
+- **Independently verified:** The complete backend suite passed 42 tests with 0 failures, including task ownership, search, individual filters, and combined filters.
+- **Outcome:** Authentication, project, and task tests passed with fake persistence and no Atlas connection from the test suite.
+
+![Code0 Phase 4: Task management API](docs/code0-activities/phase-4-tasks.png)
+
+### Phase 5: React frontend implementation
+
+- **Code0 helped implement:** React login and registration screens, protected navigation, dashboard, project pages, Kanban task board, Axios API services, and responsive styling.
+- **Independently verified:** Frontend lint and production build passed. The backend suite also passed 42 tests with 0 failures.
+- **Outcome:** Frontend lint/build and backend regression checks passed. Manual browser workflow testing was not completed.
+
+![Code0 Phase 5: React frontend implementation](docs/code0-activities/phase-5-frontend.png)
 
 Code0-assisted changes were reviewed and checked with the listed commands; AI assistance does not replace independent review or runtime testing.
 
