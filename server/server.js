@@ -14,7 +14,7 @@ let isShuttingDown = false;
 const startServer = async () => {
   try {
     await connectDB();
-    httpServer = app.listen(port, () => {
+    httpServer = app.listen(port, '0.0.0.0', () => {
       console.log(`Server running on port ${port}`);
     });
   } catch (error) {
