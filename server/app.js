@@ -2,12 +2,18 @@ const express = require('express');
 const cors = require('cors');
 const User = require('./models/User');
 const Project = require('./models/Project');
+const Task = require('./models/Task');
 const healthRoutes = require('./routes/healthRoutes');
 const createAuthRoutes = require('./routes/authRoutes');
 const createProjectRoutes = require('./routes/projectRoutes');
+const createTaskRoutes = require('./routes/taskRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
-const createApp = ({ userModel = User, projectModel = Project } = {}) => {
+const createApp = ({
+  userModel = User,
+  projectModel = Project,
+  taskModel = Task,
+} = {}) => {
   const app = express();
 
   app.use(cors({
@@ -19,6 +25,7 @@ const createApp = ({ userModel = User, projectModel = Project } = {}) => {
   app.use('/api/v1/health', healthRoutes);
   app.use('/api/v1/auth', createAuthRoutes(userModel));
   app.use('/api/v1/projects', createProjectRoutes(userModel, projectModel));
+  app.use('/api/v1/tasks', createTaskRoutes(userModel, taskModel, projectModel));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
