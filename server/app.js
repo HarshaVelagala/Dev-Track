@@ -1,11 +1,13 @@
 const express = require('express');
 const cors = require('cors');
 const User = require('./models/User');
+const Project = require('./models/Project');
 const healthRoutes = require('./routes/healthRoutes');
 const createAuthRoutes = require('./routes/authRoutes');
+const createProjectRoutes = require('./routes/projectRoutes');
 const { notFoundHandler, errorHandler } = require('./middleware/errorHandler');
 
-const createApp = ({ userModel = User } = {}) => {
+const createApp = ({ userModel = User, projectModel = Project } = {}) => {
   const app = express();
 
   app.use(cors({
@@ -16,6 +18,7 @@ const createApp = ({ userModel = User } = {}) => {
 
   app.use('/api/v1/health', healthRoutes);
   app.use('/api/v1/auth', createAuthRoutes(userModel));
+  app.use('/api/v1/projects', createProjectRoutes(userModel, projectModel));
 
   app.use(notFoundHandler);
   app.use(errorHandler);
