@@ -224,14 +224,23 @@ npm run build
 
 Both client commands were run successfully for the frontend implementation. A browser-based end-to-end or responsive-layout test was **not** run; manually exercise the frontend against a running backend before relying on a deployment.
 
-## Screenshots
+## Application Screenshots
 
-Add screenshots to the repository and replace these placeholders when available:
+### Projects
 
-- **Dashboard:** `![DevTrack dashboard](docs/screenshots/dashboard.png)` — add screenshot.
-- **Projects:** `![DevTrack projects](docs/screenshots/projects.png)` — add screenshot.
-- **Task board:** `![DevTrack task board](docs/screenshots/task-board.png)` — add screenshot.
-- **Authentication:** `![DevTrack sign-in](docs/screenshots/login.png)` — add screenshot.
+![DevTrack projects page showing the user's projects](docs/screenshots/projects.webp)
+
+### My Tasks board
+
+![DevTrack Kanban board with task search and status columns](docs/screenshots/my-tasks-board.webp)
+
+### Edit task modal
+
+![DevTrack edit task modal with task fields](docs/screenshots/edit-task-modal.webp)
+
+### Project details
+
+![DevTrack project details page with its associated tasks](docs/screenshots/project-details.webp)
 
 ## Code0 AI Development Activities
 
