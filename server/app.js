@@ -1,5 +1,6 @@
 const express = require('express');
 const cors = require('cors');
+const mongoose = require('mongoose');
 const User = require('./models/User');
 const Project = require('./models/Project');
 const Task = require('./models/Task');
@@ -13,6 +14,7 @@ const createApp = ({
   userModel = User,
   projectModel = Project,
   taskModel = Task,
+  startSession = () => mongoose.startSession(),
 } = {}) => {
   const app = express();
 
@@ -24,7 +26,12 @@ const createApp = ({
 
   app.use('/api/v1/health', healthRoutes);
   app.use('/api/v1/auth', createAuthRoutes(userModel));
-  app.use('/api/v1/projects', createProjectRoutes(userModel, projectModel));
+  app.use('/api/v1/projects', createProjectRoutes(
+    userModel,
+    projectModel,
+    taskModel,
+    startSession,
+  ));
   app.use('/api/v1/tasks', createTaskRoutes(userModel, taskModel, projectModel));
 
   app.use(notFoundHandler);

@@ -10,6 +10,7 @@ const ownerA = new mongoose.Types.ObjectId();
 const ownerB = new mongoose.Types.ObjectId();
 let users;
 let projects;
+let tasks;
 let server;
 let baseUrl;
 
@@ -59,6 +60,22 @@ class FakeProject {
   }
 }
 
+class FakeTask {
+  static async deleteMany({ project, owner }) {
+    const remaining = tasks.filter((task) => (
+      !sameId(task.project, project) || !sameId(task.owner, owner)
+    ));
+    const deletedCount = tasks.length - remaining.length;
+    tasks.splice(0, tasks.length, ...remaining);
+    return { deletedCount };
+  }
+}
+
+const fakeStartSession = async () => ({
+  withTransaction: async (operation) => operation(),
+  endSession: async () => {},
+});
+
 const tokenFor = (id) => jwt.sign({ sub: String(id) }, process.env.JWT_SECRET);
 
 const request = async (path, { method = 'GET', body, userId = ownerA } = {}) => {
@@ -78,7 +95,13 @@ before(async () => {
     { _id: ownerB, name: 'Owner B', email: 'b@example.com' },
   ];
   projects = [];
-  server = createApp({ userModel: FakeUser, projectModel: FakeProject })
+  tasks = [];
+  server = createApp({
+    userModel: FakeUser,
+    projectModel: FakeProject,
+    taskModel: FakeTask,
+    startSession: fakeStartSession,
+  })
     .listen(0, '127.0.0.1');
   await new Promise((resolve) => server.once('listening', resolve));
   baseUrl = `http://127.0.0.1:${server.address().port}/api/v1/projects`;
@@ -138,11 +161,17 @@ test('updates an owned project', async () => {
 });
 
 test('deletes an owned project', async () => {
-  const project = projects[0];
+  const project = await FakeProject.create({ name: 'Project with tasks', owner: ownerA });
+  const ownedTask = { _id: new mongoose.Types.ObjectId(), project: project._id, owner: ownerA };
+  const foreignTask = { _id: new mongoose.Types.ObjectId(), project: project._id, owner: ownerB };
+  tasks.push(ownedTask, foreignTask);
+
   const { response, data } = await request(`/${project._id}`, { method: 'DELETE' });
   assert.equal(response.status, 200);
   assert.equal(data.success, true);
   assert.equal(projects.some((item) => sameId(item._id, project._id)), false);
+  assert.equal(tasks.some((task) => sameId(task._id, ownedTask._id)), false);
+  assert.equal(tasks.some((task) => sameId(task._id, foreignTask._id)), true);
 });
 
 test('rejects invalid project IDs', async () => {
@@ -166,6 +195,12 @@ test('does not allow reading another user project', async () => {
 
 test('does not allow updating or deleting another user project', async () => {
   const foreignProject = await FakeProject.create({ name: 'Protected project', owner: ownerB });
+  const foreignTask = {
+    _id: new mongoose.Types.ObjectId(),
+    project: foreignProject._id,
+    owner: ownerB,
+  };
+  tasks.push(foreignTask);
   const update = await request(`/${foreignProject._id}`, {
     method: 'PUT',
     body: { name: 'Changed by intruder' },
@@ -175,4 +210,5 @@ test('does not allow updating or deleting another user project', async () => {
   assert.equal(remove.response.status, 404);
   assert.equal(foreignProject.name, 'Protected project');
   assert.equal(projects.some((project) => sameId(project._id, foreignProject._id)), true);
+  assert.equal(tasks.some((task) => sameId(task._id, foreignTask._id)), true);
 });

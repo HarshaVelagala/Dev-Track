@@ -86,6 +86,30 @@ test('registration rejects missing required inputs with HTTP 400', async () => {
   });
 });
 
+test('registration rejects passwords shorter than eight characters', async () => {
+  const { response, data } = await request('/register', {
+    method: 'POST',
+    body: { name: 'Ada', email: 'short@example.com', password: '1234567' },
+  });
+  assert.equal(response.status, 400);
+  assert.deepEqual(data, {
+    success: false,
+    message: 'Password must be at least 8 characters long',
+  });
+  assert.equal(users.some((user) => user.email === 'short@example.com'), false);
+});
+
+test('registration accepts an eight-character password', async () => {
+  const { response, data } = await request('/register', {
+    method: 'POST',
+    body: { name: 'Ada', email: 'minimum@example.com', password: '12345678' },
+  });
+  assert.equal(response.status, 201);
+  assert.equal(data.success, true);
+  const registeredUser = users.find((user) => user.email === 'minimum@example.com');
+  assert.equal(await bcrypt.compare('12345678', registeredUser.password), true);
+});
+
 test('registration normalizes email, hashes password, and omits the hash', async () => {
   const { response, data } = await request('/register', {
     method: 'POST',
@@ -96,8 +120,9 @@ test('registration normalizes email, hashes password, and omits the hash', async
   assert.equal(data.user.name, 'Ada Lovelace');
   assert.equal(data.user.email, 'ada@example.com');
   assert.equal(data.user.password, undefined);
-  assert.equal(await bcrypt.compare('correct horse', users[0].password), true);
-  assert.equal(JSON.stringify(data).includes(users[0].password), false);
+  const registeredUser = users.find((user) => user.email === 'ada@example.com');
+  assert.equal(await bcrypt.compare('correct horse', registeredUser.password), true);
+  assert.equal(JSON.stringify(data).includes(registeredUser.password), false);
   assert.ok(data.token);
 });
 
@@ -161,7 +186,7 @@ test('protected route returns the current user for a valid token', async () => {
   assert.deepEqual(data, {
     success: true,
     user: {
-      id: String(users[0]._id),
+      id: String(users.find((user) => user.email === 'ada@example.com')._id),
       name: 'Ada Lovelace',
       email: 'ada@example.com',
     },

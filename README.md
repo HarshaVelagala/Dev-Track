@@ -79,7 +79,7 @@ The client pages handle login, registration, dashboard, projects, project detail
 1. The React app calls the backend through Axios services configured with `VITE_API_URL`.
 2. Authenticated requests attach the JWT in the `Authorization: Bearer <token>` header.
 3. Express mounts the `/api/v1` routes. Protected route handlers use the shared JWT middleware, which verifies the token and loads the user.
-4. Controllers validate request fields and scope project/task operations to the authenticated user. Task creation and reassignment also check that the selected project belongs to that user.
+4. Controllers validate request fields and scope project/task operations to the authenticated user. Task creation and reassignment also check that the selected project belongs to that user. Project deletion removes its owner's associated tasks in the same MongoDB transaction.
 5. Mongoose reads and writes MongoDB documents. JSON responses return the requested resource or a consistent `{ success, message }` error shape.
 6. The dashboard calculates its counts from the projects and tasks returned by the API; it does not use seeded frontend sample data.
 
@@ -213,7 +213,9 @@ From `server/`, run the backend suite:
 npm test
 ```
 
-This runs the Node built-in test runner (`node --test`). The verified suite contains **42 passing tests and 0 failures**, covering authentication, project CRUD/ownership, and task CRUD/validation/ownership/search/filter behavior. Tests use isolated fake persistence and do not connect to MongoDB Atlas.
+This runs the Node built-in test runner (`node --test`). The latest verified run contains **44 passing tests and 0 failures**, covering authentication (including the backend eight-character password minimum), project CRUD/ownership and task cleanup on project deletion, and task CRUD/validation/ownership/search/filter behavior.
+
+The API integration tests use fake/in-memory persistence. They verify controller and ownership behavior but do **not** prove writes to MongoDB Atlas or exercise real MongoDB transactions.
 
 From `client/`, the package scripts provide:
 
@@ -222,7 +224,7 @@ npm run lint
 npm run build
 ```
 
-Both client commands were run successfully for the frontend implementation. A browser-based end-to-end or responsive-layout test was **not** run; manually exercise the frontend against a running backend before relying on a deployment.
+Latest verification: `npm run lint` completed successfully, and `npm run build` completed successfully with Vite transforming 106 modules. Browser-based end-to-end testing and manual responsive-layout testing were **not** performed.
 
 ## Application Screenshots
 
@@ -273,7 +275,7 @@ Code0 supported implementation across the five project phases. The verification 
 ### Phase 4: Task management API
 
 - **Code0 helped implement:** Task model and CRUD endpoints, owner and project ownership checks, task title search, filters, and isolated tests.
-- **Independently verified:** The complete backend suite passed 42 tests with 0 failures, including task ownership, search, individual filters, and combined filters.
+- **Independently verified at that phase:** The then-current backend suite passed 42 tests with 0 failures, including task ownership, search, individual filters, and combined filters. See Testing and verification for the latest results.
 - **Outcome:** Authentication, project, and task tests passed with fake persistence and no Atlas connection from the test suite.
 
 ![Code0 Phase 4: Task management API](docs/code0-activities/phase-4-tasks.png)
@@ -281,7 +283,7 @@ Code0 supported implementation across the five project phases. The verification 
 ### Phase 5: React frontend implementation
 
 - **Code0 helped implement:** React login and registration screens, protected navigation, dashboard, project pages, Kanban task board, Axios API services, and responsive styling.
-- **Independently verified:** Frontend lint and production build passed. The backend suite also passed 42 tests with 0 failures.
+- **Independently verified at that phase:** Frontend lint and production build passed. The then-current backend suite passed 42 tests with 0 failures; see Testing and verification for the latest results.
 - **Outcome:** Frontend lint/build and backend regression checks passed. Manual browser workflow testing was not completed.
 
 ![Code0 Phase 5: React frontend implementation](docs/code0-activities/phase-5-frontend.png)
@@ -293,6 +295,6 @@ Code0-assisted changes were reviewed and checked with the listed commands; AI as
 - Frontend browser workflows and responsive layouts have not had manual end-to-end verification.
 - JWTs are kept in `sessionStorage`; an HttpOnly cookie-based session would reduce token exposure to same-origin JavaScript but would require backend changes.
 - There is no configured frontend automated test runner; current frontend verification consists of linting and production builds.
-- Project deletion does not currently cascade-delete or otherwise clean up associated task documents; review and define a deletion policy before using this for long-lived production data.
+- Project deletion removes tasks belonging to the authenticated owner using a MongoDB transaction. Transactions require a replica set, so a standalone local MongoDB server cannot support this deletion operation; use MongoDB Atlas or a local replica-set configuration. The fake-persistence tests do not verify transaction behavior against a real MongoDB deployment.
 - The frontend depends on the backend being available and correctly configured for CORS and MongoDB access.
-- Future improvements could add frontend component/end-to-end tests, pagination for larger collections, and an explicit project/task deletion policy.
+- Future improvements could add frontend component/end-to-end tests and pagination for larger collections.

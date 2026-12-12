@@ -37,7 +37,7 @@ const projectFieldsFrom = (body) => Object.fromEntries(
     .map((field) => [field, field === 'name' ? body[field].trim() : body[field]]),
 );
 
-const createProjectController = (Project) => {
+const createProjectController = (Project, Task, startSession) => {
   const createProject = async (req, res, next) => {
     const validationError = validateProjectFields(req.body, { requireName: true });
     if (validationError) {
@@ -118,10 +118,26 @@ const createProjectController = (Project) => {
     }
 
     try {
-      const project = await Project.findOneAndDelete({
-        _id: req.params.id,
-        owner: req.user._id,
-      });
+      const session = await startSession();
+      let project;
+      try {
+        await session.withTransaction(async () => {
+          project = await Project.findOneAndDelete({
+            _id: req.params.id,
+            owner: req.user._id,
+          }, { session });
+
+          if (project) {
+            await Task.deleteMany({
+              project: project._id,
+              owner: req.user._id,
+            }, { session });
+          }
+        });
+      } finally {
+        await session.endSession();
+      }
+
       if (!project) {
         return res.status(404).json({ success: false, message: 'Project not found' });
       }

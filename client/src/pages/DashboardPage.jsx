@@ -18,37 +18,29 @@ export default function DashboardPage() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
 
-  const loadData = useCallback(async () => {
+  const loadData = useCallback(async (isActive = () => true) => {
     setLoading(true)
     setError('')
     try {
       const [projectResult, taskResult] = await Promise.all([getProjects(), getTasks()])
-      setProjects(projectResult.projects)
-      setTasks(taskResult.tasks)
+      if (isActive()) {
+        setProjects(projectResult.projects)
+        setTasks(taskResult.tasks)
+      }
     } catch (requestError) {
-      setError(getApiError(requestError))
+      if (isActive()) setError(getApiError(requestError))
     } finally {
-      setLoading(false)
+      if (isActive()) setLoading(false)
     }
   }, [])
 
   useEffect(() => {
     let active = true
-    Promise.all([getProjects(), getTasks()])
-      .then(([projectResult, taskResult]) => {
-        if (active) {
-          setProjects(projectResult.projects)
-          setTasks(taskResult.tasks)
-        }
-      })
-      .catch((requestError) => {
-        if (active) setError(getApiError(requestError))
-      })
-      .finally(() => {
-        if (active) setLoading(false)
-      })
+    Promise.resolve().then(() => {
+      if (active) loadData(() => active)
+    })
     return () => { active = false }
-  }, [])
+  }, [loadData])
 
   const counts = [
     { label: 'Total Projects', value: projects.length, icon: '◇', tone: 'projects' },

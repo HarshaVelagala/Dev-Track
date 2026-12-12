@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { getApiError } from '../services/api'
 
 export default function FormModal({
   title,
@@ -20,7 +21,7 @@ export default function FormModal({
       await onSubmit(values)
       onClose()
     } catch (submitError) {
-      setError(submitError.message)
+      setError(getApiError(submitError))
     } finally {
       setSubmitting(false)
     }
